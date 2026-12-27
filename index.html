@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IPO prospectus analyser</title>
+<meta name="description" content="Upload the DRHP or RHP of an Indian IPO and get strengths, weaknesses, opportunities, key risks and a valuation, with page references.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="band top">
+  <div class="wrap">
+    <div class="bar"><h1>IPO prospectus analyser</h1>
+      <label class="past" id="pastBox" hidden>Report <select id="past"></select></label></div>
+    <label class="drop" id="drop" for="file">
+      <input type="file" id="file" accept="application/pdf,.pdf">
+      <span class="btn">Choose a DRHP or RHP</span>
+      <span id="dropText">or drop the PDF here. Six or so Claude steps, usually a few minutes.</span>
+    </label>
+    <form id="keyBox" class="keybox" hidden>
+      <label for="key" id="keyState"></label>
+      <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      <button class="ghost" id="keySave">Save key</button><button type="button" class="ghost" id="keyDrop" hidden>Forget key</button>
+    </form>
+    <div id="work" hidden aria-live="polite">
+      <div class="workhead"><strong id="workTitle"></strong><button type="button" id="stop" class="ghost">Stop</button></div>
+      <progress id="prog" max="1" value="0"></progress>
+      <ol id="steps"></ol>
+      <p id="err" role="alert" hidden></p>
+      <button type="button" id="retry" class="btn" hidden>Try again from here</button>
+    </div>
+    <section id="hero"></section>
+  </div>
+</header>
+<main>
+  <section class="band tint" id="brief" hidden></section>
+  <section class="band"><div class="wrap">
+    <div class="head"><h2>Valuation</h2><div class="acts"><button type="button" id="find" hidden>Find the price band online</button><button type="button" id="reset">Undo my changes</button></div></div>
+    <p class="note" id="findNote" hidden></p>
+    <div class="val">
+      <form id="inputs"></form>
+      <div id="valout"></div>
+    </div>
+  </div></section>
+  <section class="band tint"><div class="wrap" id="swot"></div></section>
+  <section class="band"><div class="wrap" id="facts"></div></section>
+</main>
+<footer class="band"><div class="wrap">
+  <p>Reports are kept in this browser only. The PDF is read on your device; <span id="route">the pages needed for the analysis go through this site to Claude, made by Anthropic, which may keep them for up to 30 days. This site does not store them.</span> Claude can misread a table, so check the key figures against the document before you act. This is research support, not advice from a SEBI-registered adviser.</p>
+  <div class="acts"><button type="button" id="copy">Copy report as text</button><button type="button" id="del" hidden>Delete this report</button></div>
+</div></footer>
+<dialog id="page"><div class="dhead"><strong id="pageTitle"></strong><button type="button" id="prev" aria-label="Previous page">Previous</button><button type="button" id="next" aria-label="Next page">Next</button><button type="button" id="close">Close</button></div>
+<blockquote id="pageQuote"></blockquote><p id="pageMsg"></p><label class="btn drop2" id="reopenBox" hidden>Open the PDF<input type="file" id="reopen" accept="application/pdf,.pdf"></label><div class="scroll"><canvas id="canvas"></canvas></div></dialog>
+<script src="config.js"></script><script src="backend.js"></script><script src="core.js"></script><script src="sample.js"></script><script src="oyo.js"></script>
+<script src="app.js"></script>
+</body></html>

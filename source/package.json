@@ -1,0 +1,7 @@
+{
+  "name": "ipo-prospectus-analyser-pages",
+  "private": true,
+  "scripts": { "build": "esbuild backend.js --bundle --minify --format=iife --platform=browser --target=es2022 --legal-comments=inline --outfile=../backend.js" },
+  "dependencies": { "@anthropic-ai/sdk": "1.25.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
