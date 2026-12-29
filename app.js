@@ -16,12 +16,14 @@ let R = SAMPLE, site = { ready: false, room: false }, pdf = null, job = null, sh
 // ---------- Saved reports ----------
 const KEY = 'ipo-analyser-reports';
 let saved = []; try { const a = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(a)) saved = a; } catch {}
-// The OYO report always comes from oyo.js, so a new version of that file shows up at once. Only numbers the reader changed are kept.
-const HIDE = 'ipo-analyser-oyo-hidden';
-let hidden = false; try { hidden = localStorage.getItem(HIDE) === '1'; } catch {}
-const mine = saved.find(x => x.id === OYO.id), changed = mine && JSON.stringify(mine.inputs) !== JSON.stringify(mine.orig);
-const oyo = { ...OYO, inputs: { ...(changed ? mine.inputs : OYO.inputs) } };
-if (mine) saved = saved.map(x => x === mine ? oyo : x); else if (!hidden) saved.push(oyo);
+// Finished reports come from their own files (oyo.js, sagar.js and so on), so a new version of a file shows up at once. Only numbers the reader changed are kept.
+const BUILT_IN = window.REPORTS || [], hideKey = id => id === 'oyo-2026' ? 'ipo-analyser-oyo-hidden' : 'ipo-analyser-hidden-' + id;
+for (const b of BUILT_IN) {
+  let hidden = false; try { hidden = localStorage.getItem(hideKey(b.id)) === '1'; } catch {}
+  const mine = saved.find(x => x.id === b.id), changed = mine && JSON.stringify(mine.inputs) !== JSON.stringify(mine.orig);
+  const fresh = { ...b, inputs: { ...(changed ? mine.inputs : b.inputs) } };
+  if (mine) saved = saved.map(x => x === mine ? fresh : x); else if (!hidden) saved.push(fresh);
+}
 function save() {
   if (R.sample) return;
   saved = [R, ...saved.filter(x => x.id !== R.id)].slice(0, 12);
@@ -272,7 +274,7 @@ $('retry').onclick = () => { job.ctl = new AbortController(); run(); };
 $('past').onchange = e => { R = saved.find(x => x.id === e.target.value) || SAMPLE; $('findNote').hidden = true; draw(); showFind(); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(asText()); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy was blocked'; } setTimeout(() => $('copy').textContent = 'Copy report as text', 2000); };
 $('del').onclick = () => { if ($('del').dataset.sure !== R.id) { $('del').dataset.sure = R.id; $('del').textContent = 'Press again to delete'; return; }
-  if (R.id === OYO.id) try { localStorage.setItem(HIDE, '1'); } catch {}
+  if (BUILT_IN.some(b => b.id === R.id)) try { localStorage.setItem(hideKey(R.id), '1'); } catch {}
   saved = saved.filter(x => x.id !== R.id); try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} $('del').textContent = 'Delete this report'; R = saved[0] || SAMPLE; draw(); showFind(); };
 const showFind = () => { $('find').hidden = !site.ready || !!R.sample; };
 $('find').onclick = async () => {

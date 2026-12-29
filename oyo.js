@@ -58,3 +58,4 @@ const OYO = { id: 'oyo-2026', file: 'OYO Prospectus.pdf', date: '26 Dec 2026', p
 OYO.inputs = { ...Core.inputsFrom(OYO.d), cmp: 17.23, basis: 'EVEBITDA', mLo: 14, mHi: 18 };
 OYO.orig = { ...OYO.inputs };
 for (const list of [OYO.brief.points, ...Object.values(OYO.lists)]) for (const x of list) x.ok = true; // every quote was matched word for word to its page
+(window.REPORTS ||= []).push(OYO); // adds this report to the Report menu
