@@ -16,10 +16,12 @@ let R = SAMPLE, site = { ready: false, room: false }, pdf = null, job = null, sh
 // ---------- Saved reports ----------
 const KEY = 'ipo-analyser-reports';
 let saved = []; try { const a = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(a)) saved = a; } catch {}
-let seeded = false; try { seeded = localStorage.getItem('ipo-analyser-oyo') === '1'; localStorage.setItem('ipo-analyser-oyo', '1'); } catch {}
-if (!seeded && !saved.some(x => x.id === OYO.id)) saved = [OYO, ...saved];
-// A copy of the OYO report saved before it had a business brief is brought up to date; the reader's own numbers stay.
-saved = saved.map(x => x.id === OYO.id && !x.brief ? { ...OYO, inputs: x.inputs } : x);
+// The OYO report always comes from oyo.js, so a new version of that file shows up at once. Only numbers the reader changed are kept.
+const HIDE = 'ipo-analyser-oyo-hidden';
+let hidden = false; try { hidden = localStorage.getItem(HIDE) === '1'; } catch {}
+const mine = saved.find(x => x.id === OYO.id), changed = mine && JSON.stringify(mine.inputs) !== JSON.stringify(mine.orig);
+const oyo = { ...OYO, inputs: { ...(changed ? mine.inputs : OYO.inputs) } };
+if (mine) saved = saved.map(x => x === mine ? oyo : x); else if (!hidden) saved.push(oyo);
 function save() {
   if (R.sample) return;
   saved = [R, ...saved.filter(x => x.id !== R.id)].slice(0, 12);
@@ -64,6 +66,8 @@ function drawCalc() {
   const peers = (d.peers || []).map(p => ({ name: p.name, x: Core.num({ PE: p.pe, PB: p.pb, EVEBITDA: p.evEbitda }[i.basis]) })).filter(p => p.x > 0);
   const mine = { PE: v.pe, PB: v.pb, EVEBITDA: v.evebitda, PS: v.ps }[i.basis];
   const rows = [...peers, ...(mine ? [{ name: d.company || 'This IPO', x: mine, me: 1 }] : [])].sort((p, q) => q.x - p.x), top = Math.max(...rows.map(r => r.x), 1);
+  $('cmpNote').hidden = !(i.cmp > 0);
+  $('cmpNote').textContent = `The recommendation compares fair value with the market price of ${rs(i.cmp)}. To test another price, change “Market price now”, or clear it to use the offer price.`;
   $('valout').innerHTML = `<div class="kpis">${[[cr(v.mcap), 'Market value'], [times(v.pe), 'P/E'], [times(v.evebitda), 'EV/EBITDA'], [times(v.pb), 'P/B after issue'], [v.upside === undefined || v.upside === null ? '–' : (v.upside > 0 ? '+' : '') + nf(v.upside * 100) + '%', 'Fair value against price']].map(k => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
     <h3>${b[0]} against listed peers</h3>${rows.length && peers.length ? `<div class="bars">${rows.map(r => `<div class="row${r.me ? ' me' : ''}"><span>${esc(r.name)}</span><i style="width:${(r.x / top * 100).toFixed(1)}%"></i><b>${times(r.x)}</b></div>`).join('')}</div>` : `<p class="note" style="margin:10px 0 18px">The document gives no ${b[0]} for listed peers.</p>`}
     ${d.peerDate ? `<p class="note" style="margin-bottom:12px">Peer prices are as of ${esc(d.peerDate)}. Check them again before you apply.</p>` : ''}
@@ -268,6 +272,7 @@ $('retry').onclick = () => { job.ctl = new AbortController(); run(); };
 $('past').onchange = e => { R = saved.find(x => x.id === e.target.value) || SAMPLE; $('findNote').hidden = true; draw(); showFind(); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(asText()); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy was blocked'; } setTimeout(() => $('copy').textContent = 'Copy report as text', 2000); };
 $('del').onclick = () => { if ($('del').dataset.sure !== R.id) { $('del').dataset.sure = R.id; $('del').textContent = 'Press again to delete'; return; }
+  if (R.id === OYO.id) try { localStorage.setItem(HIDE, '1'); } catch {}
   saved = saved.filter(x => x.id !== R.id); try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} $('del').textContent = 'Delete this report'; R = saved[0] || SAMPLE; draw(); showFind(); };
 const showFind = () => { $('find').hidden = !site.ready || !!R.sample; };
 $('find').onclick = async () => {
