@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>IPO prospectus analyser</title>
-<meta name="description" content="Upload the DRHP or RHP of an Indian IPO and get strengths, weaknesses, opportunities, key risks and a valuation, with page references.">
+<meta name="description" content="Upload the RHP or prospectus of an Indian IPO and get strengths, weaknesses, opportunities, key risks and a valuation, with page references.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap">
@@ -13,7 +13,7 @@
       <label class="past" id="pastBox" hidden>Report <select id="past"></select></label></div>
     <label class="drop" id="drop" for="file">
       <input type="file" id="file" accept="application/pdf,.pdf">
-      <span class="btn">Choose a DRHP or RHP</span>
+      <span class="btn">Upload RHP or Prospectus</span>
       <span id="dropText">or drop the PDF here. Six or so Claude steps, usually a few minutes.</span>
     </label>
     <form id="keyBox" class="keybox" hidden>
